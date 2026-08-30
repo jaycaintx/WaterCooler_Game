@@ -87,6 +87,19 @@ button:disabled{opacity:.35;cursor:not-allowed;}
 .mx .c{aspect-ratio:1/1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-weight:600;min-height:26px;}
 .waiting{font-size:13px;color:var(--muted);font-family:"IBM Plex Mono",monospace;text-align:center;padding:4px 0;}
 .hostpill{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 7px;}
+.pickcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+.pickcard{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:16px;cursor:pointer;text-align:left;text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink);display:flex;flex-direction:column;gap:7px;}
+.pickcard:hover{border-color:var(--accent);opacity:1;}
+.pickcard .lab{font-family:"IBM Plex Serif",Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;}
+.pickcard .pr{font-size:13px;color:var(--muted);line-height:1.45;}
+.tone{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);border-radius:20px;padding:2px 8px;align-self:flex-start;color:var(--muted);}
+.tone.work{border-color:var(--accent);color:var(--accent);}
+.tone.personal{border-color:var(--signal);color:var(--signal);}
+.onstage{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:8px 0;}
+.onstage .tone{align-self:center;}
+.onstage .drawn{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.onstage .big{font-family:"IBM Plex Serif",Georgia,serif;font-size:34px;font-weight:600;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;}
+.onstage .ask{font-size:19px;line-height:1.4;color:var(--ink);max-width:44ch;text-wrap:balance;}
 .timer{display:flex;flex-direction:column;gap:10px;align-items:center;padding:6px 0 2px;}
 .timer .num{font-family:"IBM Plex Mono",monospace;font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);}
 .timer .num.low{color:var(--signal);}
@@ -134,6 +147,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   var API = '/api/room';
 
   var GAMES = [
+    {id:'topic',   name:'Choose a Topic',          desc:'One name is drawn. That person picks what the group talks about.'},
     {id:'pulse',   name:'Pulse Check',             desc:'A random question. Everyone answers. The spread appears.'},
     {id:'truths',  name:'Two Truths, Team Edition',desc:'Three statements each. One is a lie. The team hunts it.'},
     {id:'debate',  name:'Debate Roulette',         desc:'Random topic, two volunteers, three minutes, one vote.'},
@@ -153,6 +167,26 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     {t:'deep',  q:'What is hardest about working remotely?', opts:['Nobody sees the effort','No casual conversation','Knowing when to stop','Reading the room over video']}
   ];
   var TOPICS = ['Tabs vs spaces','Cereal is soup','Pineapple belongs on pizza','Remote work beats office work','Email should die','Meetings should default to 15 minutes','Reply-all should require a permit','A hot dog is a sandwich','Cameras should always be off','The best snack is a boring snack'];
+  var TOPICS_DECK = [
+    {tone:'work',     label:'A change that stuck',   prompt:'What is one change to how we work that actually made things better?'},
+    {tone:'work',     label:'The project that bit',  prompt:'Tell us about a project that went sideways, and what you would do differently.'},
+    {tone:'work',     label:'Client surprise',       prompt:'What has a client done that you genuinely did not see coming?'},
+    {tone:'work',     label:'First ninety days',     prompt:'What do you wish someone had told you when you started here?'},
+    {tone:'work',     label:'Your secret weapon',    prompt:'What tool, shortcut or spreadsheet trick do you rely on that nobody else knows about?'},
+    {tone:'work',     label:'A meeting worth having',prompt:'What makes a meeting actually worth attending?'},
+    {tone:'mixed',    label:'How you recharge',      prompt:'What actually resets you after a hard week?'},
+    {tone:'mixed',    label:'Your working shape',    prompt:'When do you do your best work, and what ruins it?'},
+    {tone:'mixed',    label:'Feedback that lands',   prompt:'What kind of feedback actually gets through to you?'},
+    {tone:'mixed',    label:'Still learning',        prompt:'What are you worse at than you would like to be?'},
+    {tone:'mixed',    label:'The fork in the road',  prompt:'What decision could have sent your life somewhere completely different?'},
+    {tone:'mixed',    label:'Remote, honestly',      prompt:'What is the best and the worst part of working from where you do?'},
+    {tone:'personal', label:'Where you are from',    prompt:'What does someone need to know about where you grew up?'},
+    {tone:'personal', label:'Last weekend',          prompt:'What did you actually do last weekend? No polishing it.'},
+    {tone:'personal', label:'The other thing',       prompt:'What do you spend time on that has nothing to do with work?'},
+    {tone:'personal', label:'Small joy',             prompt:'What is a small thing that reliably makes your day better?'},
+    {tone:'personal', label:'Send us there',         prompt:'Where have you been that the rest of us should go?'},
+    {tone:'personal', label:'Unreasonable opinion',  prompt:'What is a strong opinion you hold about something completely trivial?'}
+  ];
   var CATEGORIES = [
     {label:'Vacation',    prompt:'A place you would go back to',            ph:'e.g. a cabin in Door County'},
     {label:'Food',        prompt:'A meal worth travelling for',             ph:'e.g. my grandmother\u2019s tamales'},
@@ -196,6 +230,8 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
       case 'debate':  return {players:players, topic:null, a:'', b:'', votes:{}};
       case 'trivia':  return {players:players, pool:[], current:0, phase:'collect', answers:{}, scores:{}, revealed:false};
       case 'empathy': return {players:players, scenario:null, options:[], rankings:{}, revealed:false};
+      case 'topic':   return {players:players, host:players[0], phase:'idle', picker:null,
+                              choices:[], chosen:null, used:[], seen:[], round:0};
       case 'favs':    return {players:players, host:players[0], phase:'collect', topic:null, picks:{},
                               order:[], current:0, seconds:90, endsAt:null, paused:true, remaining:90000};
       default: return {players:players};
@@ -396,7 +432,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
          +  '<div class="strip">Room <span class="code">'+esc(L.room)+'</span> '
          +  r.players.map(function(p){ return '<span class="pill">'+esc(p)+'</span>'; }).join(' ')
          +  ' <button class="link" data-a="copy">'+(drafts.copied?'link copied':'copy invite link')+'</button></div>';
-    html += ({pulse:vPulse, truths:vTruths, debate:vDebate, trivia:vTrivia, empathy:vEmpathy, favs:vFavs})[L.game](r, me);
+    html += ({topic:vTopic, pulse:vPulse, truths:vTruths, debate:vDebate, trivia:vTrivia, empathy:vEmpathy, favs:vFavs})[L.game](r, me);
     app.innerHTML = html + foot();
     syncTicker();
   }
@@ -576,6 +612,68 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
       h += '<div class="card"><div class="eyebrow">Average standing &middot; higher is sooner</div>'+bars(r.options, scores)+'</div>';
     }
     return h;
+  }
+
+  function dealTopics(r){
+    var seen = r.seen || [];
+    var fresh = TOPICS_DECK.filter(function(t){ return seen.indexOf(t.label) < 0; });
+    if(fresh.length < 3) fresh = TOPICS_DECK.slice();
+    return shuffle(fresh).slice(0, 3);
+  }
+
+  // ---------- Choose a Topic ----------
+  // One name is drawn, that person picks the subject, everyone else just listens.
+  function toneWord(t){ return t === 'work' ? 'Work' : (t === 'personal' ? 'Personal' : 'Somewhere between'); }
+
+  function vTopic(r, me){
+    var host = r.host || r.players[0], isHost = (me === host);
+
+    // nothing drawn yet
+    if(r.phase === 'idle'){
+      var h = '<div class="card"><div class="eyebrow">Choose a Topic'
+            + (isHost ? ' <span class="hostpill">you run this room</span>' : '') + '</div>'
+            + '<h2>' + (r.round ? 'Draw another name.' : 'One name gets drawn. That person picks what we talk about.') + '</h2>'
+            + '<div class="small">Nobody has to prepare anything. The person drawn chooses from three cards, and the rest of the room just listens.</div>';
+      h += isHost
+        ? '<button data-a="tp-draw">' + (r.round ? 'Draw another name' : 'Draw a name') + '</button>'
+        : '<div class="waiting">Waiting on ' + esc(host) + ' to draw a name.</div>';
+      h += '</div>';
+      return h;
+    }
+
+    // someone is choosing
+    if(r.phase === 'choosing'){
+      if(me !== r.picker){
+        return '<div class="card"><div class="onstage">'
+          + '<div class="drawn">Drawn</div><div class="big">' + esc(r.picker) + '</div>'
+          + '<div class="waiting">Choosing a topic for the group.</div></div></div>';
+      }
+      var h2 = '<div class="card"><div class="eyebrow">You were drawn</div>'
+        + '<h2>Pick what the group talks about.</h2>'
+        + '<div class="pickcards">'
+        + r.choices.map(function(c,i){
+            return '<button class="pickcard" data-a="tp-pick" data-v="'+i+'">'
+              + '<span class="tone ' + esc(c.tone) + '">' + esc(toneWord(c.tone)) + '</span>'
+              + '<span class="lab">' + esc(c.label) + '</span>'
+              + '<span class="pr">' + esc(c.prompt) + '</span></button>'; }).join('')
+        + '</div>'
+        + '<button class="ghost" data-a="tp-redeal">Show me three others</button></div>';
+      return h2;
+    }
+
+    // chosen - this is the screen the room looks at
+    var c = r.chosen || {};
+    var out = '<div class="card"><div class="onstage">'
+      + '<span class="tone ' + esc(c.tone||'mixed') + '">' + esc(toneWord(c.tone)) + '</span>'
+      + '<div class="big">' + esc(c.label||'') + '</div>'
+      + '<div class="ask">' + esc(c.prompt||'') + '</div>'
+      + '<div class="drawn">Chosen by ' + esc(r.picker||'') + '</div>'
+      + '</div></div>';
+    out += isHost
+      ? '<div class="row"><button class="ghost" data-a="tp-again">Let ' + esc(r.picker||'them') + ' pick again</button>'
+        + '<button data-a="tp-draw">Draw another name</button></div>'
+      : '<div class="card"><div class="waiting">' + esc(host) + ' moves the room on when the conversation runs out.</div></div>';
+    return out;
   }
 
   // ---------- Favorite Things ----------
@@ -827,6 +925,38 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
           r.rankings[me] = o; break;
         }
         case 'e-reveal': r.revealed = true; break;
+
+        // ----- Choose a Topic -----
+        case 'tp-draw': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.used = r.used || [];
+          var pool = r.players.filter(function(p){ return r.used.indexOf(p) < 0; });
+          if(!pool.length){ r.used = []; pool = r.players.slice(); }   // everyone has gone, start again
+          r.picker = pool[Math.floor(Math.random() * pool.length)];
+          r.choices = dealTopics(r);
+          r.phase = 'choosing'; r.chosen = null; r.round = (r.round||0) + 1;
+          break;
+        }
+        case 'tp-redeal': {
+          if(me !== r.picker) return false;
+          r.choices = dealTopics(r);
+          break;
+        }
+        case 'tp-pick': {
+          if(me !== r.picker) return false;
+          var got = r.choices[Number(v)]; if(!got) return false;
+          r.chosen = got;
+          r.phase = 'chosen';
+          r.seen = (r.seen||[]).concat([got.label]);
+          if((r.used||[]).indexOf(r.picker) < 0) r.used = (r.used||[]).concat([r.picker]);
+          break;
+        }
+        case 'tp-again': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.choices = dealTopics(r);
+          r.phase = 'choosing'; r.chosen = null;
+          break;
+        }
 
         // ----- Favorite Things -----
         case 'f-topic': {
