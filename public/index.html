@@ -264,8 +264,10 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   // Adaptive polling: quick while the board is actually moving, slow while people talk.
   // Cuts request volume by roughly two thirds over a 30-minute meeting without
   // the game ever feeling behind.
-  var poller = null, lastChange = Date.now();
+  var poller = null, lastChange = Date.now(), lastAct = Date.now(), dormant = false;
+  var IDLE_STOP = 15 * 60 * 1000;   // a tab left open and forgotten stops costing anything
   function bump(){ lastChange = Date.now(); }
+  function idleFor(){ return Date.now() - Math.max(lastChange, lastAct); }
   function pollDelay(){
     var idle = Date.now() - lastChange;
     if(idle < 12000) return 900;    // something just happened - stay sharp
@@ -278,6 +280,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     (function loop(){
       poller = setTimeout(function(){
         if(!CUR || busy || document.hidden){ loop(); return; }
+        if(idleFor() > IDLE_STOP){ goDormant(); return; }
         fetchRoom(CUR.key).then(function(rec){
           if(rec && CUR && rec.v !== CUR.v){
             CUR.v = rec.v; CUR.state = rec.state; bump();
@@ -291,9 +294,34 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   }
   function stopPolling(){ if(poller) clearTimeout(poller); poller = null; }
 
+  // Fifteen quiet minutes and the page stops talking to the server altogether.
+  // Any tap or keypress brings it straight back.
+  function goDormant(){
+    stopPolling();
+    dormant = true;
+    banner = 'Paused after fifteen quiet minutes. Tap anywhere to rejoin the room.';
+    render();
+  }
+  function rouse(){
+    if(!dormant) return;
+    dormant = false; banner = '';
+    lastAct = Date.now(); bump();
+    if(CUR){
+      fetchRoom(CUR.key).then(function(rec){
+        if(rec && CUR){ CUR.v = rec.v; CUR.state = rec.state; }
+        render(); startPolling();
+      }).catch(function(){ render(); startPolling(); });
+    } else { render(); }
+  }
+  // Deliberate input only - a mouse drifting across the page is not someone playing.
+  document.addEventListener('pointerdown', function(){ lastAct = Date.now(); rouse(); });
+  document.addEventListener('keydown',     function(){ lastAct = Date.now(); rouse(); });
+
   // Coming back to the tab should feel instant, not "wait for the next tick".
   document.addEventListener('visibilitychange', function(){
     if(document.hidden || !CUR) return;
+    lastAct = Date.now();
+    if(dormant){ rouse(); return; }
     bump();
     fetchRoom(CUR.key).then(function(rec){
       if(rec && CUR && rec.v !== CUR.v){ CUR.v = rec.v; CUR.state = rec.state; render(); }
