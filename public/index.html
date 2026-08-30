@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Water Cooler</title>
-<meta name="description" content="Seven small games for teams that never share a room.">
+<title>Water Cooler</title>
+<meta name="description" content="Team games for remote groups. No accounts, no installs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap">
@@ -13,6 +13,8 @@
   --bg:#efeee8; --surface:#fbfaf7; --sunk:#e6e5dd;
   --ink:#191a17; --muted:#6f7168; --line:#d4d2c7;
   --accent:#1f5f4b; --accent-soft:#dfeae4; --signal:#c2410c;
+  --s1:#eef1ee; --s2:#d5e4dc; --s3:#b2cfc1; --s4:#83b39d; --s5:#4d8e76; --s6:#1f5f4b;
+  --on-deep:#f4f6f4;
   --shadow:0 1px 0 rgba(25,26,23,.05);
 }
 @media (prefers-color-scheme: dark){
@@ -20,6 +22,8 @@
     --bg:#15171a; --surface:#1d2024; --sunk:#25282d;
     --ink:#e9e8e1; --muted:#9a9c94; --line:#333740;
     --accent:#5cbb99; --accent-soft:#1e2f2a; --signal:#f2764b;
+    --s1:#20242a; --s2:#243830; --s3:#2b4c3f; --s4:#356551; --s5:#438a6f; --s6:#5cbb99;
+    --on-deep:#12211b;
     --shadow:0 1px 0 rgba(0,0,0,.3);
   }
 }
@@ -27,13 +31,15 @@
   --bg:#15171a; --surface:#1d2024; --sunk:#25282d;
   --ink:#e9e8e1; --muted:#9a9c94; --line:#333740;
   --accent:#5cbb99; --accent-soft:#1e2f2a; --signal:#f2764b;
+  --s1:#20242a; --s2:#243830; --s3:#2b4c3f; --s4:#356551; --s5:#438a6f; --s6:#5cbb99;
+  --on-deep:#12211b;
   --shadow:0 1px 0 rgba(0,0,0,.3);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
 #app{max-width:720px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;gap:14px;}
 .eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:34px;font-weight:600;line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:8px 0 4px;}
+h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:34px;font-weight:600;line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0 0 2px;}
 h2{font-family:"IBM Plex Serif",Georgia,serif;font-size:21px;font-weight:600;line-height:1.25;text-wrap:balance;}
 .lede{color:var(--muted);max-width:56ch;margin-bottom:14px;}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;}
@@ -71,10 +77,44 @@ button:disabled{opacity:.35;cursor:not-allowed;}
 .back:hover{color:var(--ink);opacity:1;}
 .board div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-size:13px;font-variant-numeric:tabular-nums;}
 .board div:last-child{border-bottom:none;}
-.chain{display:flex;flex-direction:column;}
-.chain-line{padding:9px 0;border-bottom:1px solid var(--line);font-size:16px;}
-.chain-line:last-child{border-bottom:none;}
-.chain-line b{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-right:10px;text-transform:uppercase;letter-spacing:.08em;}
+.dots-wrap{overflow-x:auto;}
+.dots-wrap svg{display:block;width:100%;height:auto;}
+.dotlab{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;}
+.axlab{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--muted);letter-spacing:.06em;}
+.mx{display:grid;gap:3px;justify-content:start;font-family:"IBM Plex Mono",monospace;font-size:11px;}
+.mx .h{text-align:center;color:var(--muted);padding-bottom:2px;}
+.mx .rl{text-align:right;color:var(--muted);padding-right:7px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mx .c{aspect-ratio:1/1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-weight:600;min-height:26px;}
+.waiting{font-size:13px;color:var(--muted);font-family:"IBM Plex Mono",monospace;text-align:center;padding:4px 0;}
+.hostpill{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 7px;}
+.timer{display:flex;flex-direction:column;gap:10px;align-items:center;padding:6px 0 2px;}
+.timer .num{font-family:"IBM Plex Mono",monospace;font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);}
+.timer .num.low{color:var(--signal);}
+.timer .track{width:100%;height:8px;background:var(--sunk);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+.timer .fill{height:100%;background:var(--accent);width:100%;}
+.timer .fill.low{background:var(--signal);}
+.speaker{text-align:center;display:flex;flex-direction:column;gap:6px;}
+.speaker .who{font-family:"IBM Plex Serif",Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;}
+.speaker .fav{font-size:19px;color:var(--ink);}
+.speaker .cat{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.queue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.queue .q{font-family:"IBM Plex Mono",monospace;font-size:11px;border:1px solid var(--line);border-radius:20px;padding:2px 9px;color:var(--muted);}
+.queue .q.done{opacity:.4;text-decoration:line-through;}
+.queue .q.now{border-color:var(--accent);color:var(--accent);font-weight:600;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chips button{padding:7px 11px;text-transform:none;letter-spacing:.02em;font-size:12px;}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--surface);}
+.said{display:flex;flex-direction:column;}
+.said div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;}
+.said div:last-child{border-bottom:none;}
+.said b{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;min-width:74px;padding-top:3px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.field input{margin:0;}
+input.ask{font-family:"IBM Plex Serif",Georgia,serif;font-size:18px;padding:14px;background:var(--surface);border:2px solid var(--accent);}
+input.ask::placeholder{font-family:"IBM Plex Serif",Georgia,serif;font-style:italic;}
+input.right{border-color:var(--accent);background:var(--accent-soft);}
+.fieldset{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px;}
 .notice{border-left:3px solid var(--signal);padding-left:12px;font-size:14px;color:var(--muted);}
 .rank{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 12px;}
 .rank .n{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:12px;}
@@ -98,9 +138,8 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     {id:'truths',  name:'Two Truths, Team Edition',desc:'Three statements each. One is a lie. The team hunts it.'},
     {id:'debate',  name:'Debate Roulette',         desc:'Random topic, two volunteers, three minutes, one vote.'},
     {id:'trivia',  name:'Crowd Trivia',            desc:'Everyone writes a question. Then everyone gets quizzed.'},
-    {id:'story',   name:'Story Chain',             desc:'One line each, in turn, until it goes somewhere strange.'},
-    {id:'predict', name:'Prediction Market',       desc:'Bet play money on real outcomes. Settle up in public.'},
-    {id:'empathy', name:'Empathy Draft',           desc:'Rank a hard scenario privately, then see the spread.'}
+    {id:'empathy', name:'Empathy Draft',           desc:'Rank a hard scenario privately, then see the spread.'},
+    {id:'favs',    name:'Favorite Things',          desc:'Everyone names a favorite, then shares it on the clock.'}
   ];
   var QUESTIONS = [
     {t:'light', q:'Pineapple on pizza?', opts:['Yes, always','No, never','Only if hungry enough']},
@@ -114,6 +153,16 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     {t:'deep',  q:'What is hardest about working remotely?', opts:['Nobody sees the effort','No casual conversation','Knowing when to stop','Reading the room over video']}
   ];
   var TOPICS = ['Tabs vs spaces','Cereal is soup','Pineapple belongs on pizza','Remote work beats office work','Email should die','Meetings should default to 15 minutes','Reply-all should require a permit','A hot dog is a sandwich','Cameras should always be off','The best snack is a boring snack'];
+  var CATEGORIES = [
+    {label:'Vacation',    prompt:'A place you would go back to',            ph:'e.g. a cabin in Door County'},
+    {label:'Food',        prompt:'A meal worth travelling for',             ph:'e.g. my grandmother\u2019s tamales'},
+    {label:'Small buy',   prompt:'The best thing you bought under $50',     ph:'e.g. a very good pepper grinder'},
+    {label:'Advice',      prompt:'The best advice anyone gave you',         ph:'e.g. never skip the walk-through'},
+    {label:'Rabbit hole', prompt:'Something you know far too much about',   ph:'e.g. the 1994 baseball strike'},
+    {label:'Recommend',   prompt:'A book, film or album you push on people',ph:'e.g. anything by Le Guin'},
+    {label:'Saturday',    prompt:'What a perfect Saturday looks like',      ph:'e.g. farmers market, then nothing'},
+    {label:'Dealer\u2019s choice', prompt:'Pick your own subject, then your favorite', ph:'', free:true}
+  ];
   var SCENARIOS = [
     {s:"A teammate's pull request gets harsh public feedback in a channel.", o:['Message them privately to check in','Publicly defend them right away','Wait and see how they respond first','Ask the reviewer to soften their tone']},
     {s:'You are handed a project with an unclear deadline.', o:['Ask the manager to clarify immediately','Set your own deadline and announce it','Wait for more context before starting','Start working and adjust as you learn']},
@@ -142,21 +191,28 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
 
   function initRoom(gameId, players){
     switch(gameId){
-      case 'pulse':   return {players:players, question:pick(QUESTIONS), answers:{}, round:1, revealed:false};
+      case 'pulse':   return {players:players, host:players[0], question:pick(QUESTIONS), answers:{}, round:1, revealed:false, history:[]};
       case 'truths':  return {players:players, facts:{}, order:[], current:0, guesses:{}, scores:{}, phase:'submit', revealed:false};
       case 'debate':  return {players:players, topic:null, a:'', b:'', votes:{}};
       case 'trivia':  return {players:players, pool:[], current:0, phase:'collect', answers:{}, scores:{}, revealed:false};
-      case 'story':   return {players:players, lines:[], phase:'writing'};
-      case 'predict': return {players:players, balances:players.reduce(function(o,p){o[p]=100;return o;},{}), questions:[]};
       case 'empathy': return {players:players, scenario:null, options:[], rankings:{}, revealed:false};
+      case 'favs':    return {players:players, host:players[0], phase:'collect', topic:null, picks:{},
+                              order:[], current:0, seconds:90, endsAt:null, paused:true, remaining:90000};
       default: return {players:players};
     }
   }
 
   // ---------- server sync ----------
+  var skew = 0;                       // server clock minus this browser's clock, in ms
+  function now(){ return Date.now() + skew; }
+  function noteServerClock(res){
+    var d = res.headers.get('date');
+    if(d){ var t = Date.parse(d); if(!isNaN(t)) skew = t - Date.now(); }
+  }
   function fetchRoom(key){
     return fetch(API + '?key=' + encodeURIComponent(key), {cache:'no-store'})
       .then(function(res){
+        noteServerClock(res);
         if(res.status === 404) return null;
         if(!res.ok) throw new Error('http_' + res.status);
         return res.json();
@@ -184,6 +240,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
 
     var optimistic = CUR.v;
     CUR.state = next;
+    bump();
     render();
     busy = true;
 
@@ -204,20 +261,44 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     });
   }
 
-  var poller = null;
+  // Adaptive polling: quick while the board is actually moving, slow while people talk.
+  // Cuts request volume by roughly two thirds over a 30-minute meeting without
+  // the game ever feeling behind.
+  var poller = null, lastChange = Date.now();
+  function bump(){ lastChange = Date.now(); }
+  function pollDelay(){
+    var idle = Date.now() - lastChange;
+    if(idle < 12000) return 900;    // something just happened - stay sharp
+    if(idle < 45000) return 2500;   // quiet for a moment
+    return 6000;                    // discussion, nobody tapping
+  }
   function startPolling(){
     stopPolling();
-    poller = setInterval(function(){
-      if(!CUR || busy || document.hidden) return;
-      fetchRoom(CUR.key).then(function(rec){
-        if(!rec || !CUR || rec.v === CUR.v) return;
-        var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-        CUR.v = rec.v; CUR.state = rec.state;
-        if(!typing) render();
-      }).catch(function(){});
-    }, 1200);
+    bump();
+    (function loop(){
+      poller = setTimeout(function(){
+        if(!CUR || busy || document.hidden){ loop(); return; }
+        fetchRoom(CUR.key).then(function(rec){
+          if(rec && CUR && rec.v !== CUR.v){
+            CUR.v = rec.v; CUR.state = rec.state; bump();
+            var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+            if(!typing) render();
+          }
+          loop();
+        }).catch(function(){ loop(); });
+      }, pollDelay());
+    })();
   }
-  function stopPolling(){ if(poller) clearInterval(poller); poller = null; }
+  function stopPolling(){ if(poller) clearTimeout(poller); poller = null; }
+
+  // Coming back to the tab should feel instant, not "wait for the next tick".
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden || !CUR) return;
+    bump();
+    fetchRoom(CUR.key).then(function(rec){
+      if(rec && CUR && rec.v !== CUR.v){ CUR.v = rec.v; CUR.state = rec.state; render(); }
+    }).catch(function(){});
+  });
 
   // ---------- shared render pieces ----------
   function board(scores){
@@ -232,11 +313,24 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
       return '<div class="bar-row"><div class="bar-label">'+esc(l)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+(counts[i]/max*100)+'%"></div></div><div class="bar-pct">'+counts[i]+'</div></div>';
     }).join('') + '</div>';
   }
-  function inp(name, ph, val){
-    return '<input type="text" data-d="'+name+'" placeholder="'+esc(ph)+'" value="'+esc(val!==undefined?val:(drafts[name]||''))+'">';
+  function inp(name, ph, val, cls){
+    return '<input type="text" data-d="'+name+'"'+(cls?' class="'+cls+'"':'')
+      + ' placeholder="'+esc(ph)+'" value="'+esc(val!==undefined?val:(drafts[name]||''))+'">';
+  }
+  // A labelled input. The label is what makes a form legible; a placeholder vanishes
+  // the moment someone types.
+  function field(name, label, ph, cls){
+    return '<div class="field"><label for="f-'+name+'">'+esc(label)+'</label>'
+      + '<input id="f-'+name+'" type="text" data-d="'+name+'"'+(cls?' class="'+cls+'"':'')
+      + ' placeholder="'+esc(ph)+'" value="'+esc(drafts[name]||'')+'"></div>';
+  }
+  // What the user can actually see in the box beats whatever we last stashed.
+  function liveVal(name){
+    var el = app.querySelector('[data-d="'+name+'"]');
+    return (el ? el.value : (drafts[name] || ''));
   }
   function foot(){
-    return '<footer>Everyone in the room sees the same board, refreshed about once a second.</footer>';
+    return '<footer>Everyone in the room sees the same board. It refreshes within about a second while answers are landing, and eases off while the group is talking.</footer>';
   }
 
   // ---------- screens ----------
@@ -245,8 +339,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     if(banner) html += '<div class="notice">'+esc(banner)+'</div>';
 
     if(!L.game){
-      html += '<div class="eyebrow">The Water Cooler</div>'
-           +  '<h1>Seven small games for teams that never share a room.</h1>'
+      html += '<h1>Water Cooler</h1>'
            +  '<div class="lede">Pick a game, start a room, read the code out on the call. No accounts, nothing to install. Everyone lands on the same board.</div>'
            +  '<div class="grid">' + GAMES.map(function(g){
                 return '<button class="gcard" data-a="game" data-v="'+g.id+'"><div class="name">'+esc(g.name)+'</div><div class="desc">'+esc(g.desc)+'</div></button>';
@@ -275,18 +368,94 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
          +  '<div class="strip">Room <span class="code">'+esc(L.room)+'</span> '
          +  r.players.map(function(p){ return '<span class="pill">'+esc(p)+'</span>'; }).join(' ')
          +  ' <button class="link" data-a="copy">'+(drafts.copied?'link copied':'copy invite link')+'</button></div>';
-    html += ({pulse:vPulse, truths:vTruths, debate:vDebate, trivia:vTrivia, story:vStory, predict:vPredict, empathy:vEmpathy})[L.game](r, me);
+    html += ({pulse:vPulse, truths:vTruths, debate:vDebate, trivia:vTrivia, empathy:vEmpathy, favs:vFavs})[L.game](r, me);
     app.innerHTML = html + foot();
+    syncTicker();
+  }
+
+  function initials(n){ return n.slice(0,2); }
+
+  function dotPlot(q, answers, players){
+    var cols = q.opts.length, W = 720, colW = W/cols, R = 16, gap = 7;
+    var byCol = q.opts.map(function(_,i){
+      return players.filter(function(p){ return answers[p] === i; });
+    });
+    var tallest = Math.max.apply(null, [1].concat(byCol.map(function(c){ return c.length; })));
+    var footer = 42, H = tallest*(R*2+gap) + footer + 14;
+    var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Each answer shown as a labelled dot">';
+    q.opts.forEach(function(o,i){
+      var cx = colW*i + colW/2;
+      out += '<line x1="'+cx+'" y1="6" x2="'+cx+'" y2="'+(H-footer+4)+'" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>';
+      var label = o.length > 22 ? o.slice(0,21)+'\u2026' : o;
+      out += '<text x="'+cx+'" y="'+(H-footer+24)+'" text-anchor="middle" class="axlab">'+esc(label.toUpperCase())+'</text>';
+      out += '<text x="'+cx+'" y="'+(H-footer+40)+'" text-anchor="middle" class="axlab" opacity=".7">'
+           + byCol[i].length + (byCol[i].length===1?' PERSON':' PEOPLE') + '</text>';
+      byCol[i].forEach(function(p,k){
+        var cy = H - footer - 8 - k*(R*2+gap) - R;
+        out += '<g><title>'+esc(p)+' \u2014 '+esc(o)+'</title>'
+             + '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="var(--s6)" stroke="var(--surface)" stroke-width="2"/>'
+             + '<text x="'+cx+'" y="'+(cy+3.5)+'" text-anchor="middle" class="dotlab" fill="var(--on-deep)">'
+             + esc(initials(p)) + '</text></g>';
+      });
+    });
+    return '<div class="dots-wrap">' + out + '</svg></div>';
+  }
+
+  function roomMap(r){
+    var hist = r.history || [], players = r.players, n = players.length;
+    if(hist.length < 3 || n < 3) return '';
+    var steps = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)'];
+    function shade(f){ return steps[ f>=.85?5 : f>=.7?4 : f>=.5?3 : f>=.3?2 : f>=.15?1 : 0 ]; }
+    var h = '<div class="card"><div class="eyebrow">Who is answering alike \u00b7 '+hist.length+' questions in</div>';
+    h += '<div class="mx" style="grid-template-columns:74px repeat('+n+',minmax(26px,54px))">';
+    h += '<div></div>' + players.map(function(p){ return '<div class="h">'+esc(initials(p).toUpperCase())+'</div>'; }).join('');
+    players.forEach(function(a){
+      h += '<div class="rl">'+esc(a)+'</div>';
+      players.forEach(function(b){
+        if(a===b){ h += '<div class="c" style="background:var(--sunk)"></div>'; return; }
+        var both = hist.filter(function(rd){ return rd[a]!==undefined && rd[b]!==undefined; });
+        if(!both.length){ h += '<div class="c" style="background:var(--sunk)"></div>'; return; }
+        var same = both.filter(function(rd){ return rd[a]===rd[b]; }).length;
+        var f = same/both.length;
+        h += '<div class="c" style="background:'+shade(f)+';color:'+(f>=.85?'var(--on-deep)':'var(--ink)')+'"'
+           + ' title="'+esc(a)+' and '+esc(b)+' matched '+same+' of '+both.length+'">'
+           + (f>=.5 ? same : '') + '</div>';
+      });
+    });
+    h += '</div><div class="small" style="margin-top:10px">Darker means they keep landing on the same answer. Hover a square for the count.</div></div>';
+    return h;
   }
 
   function vPulse(r, me){
     var q = r.question, done = Object.keys(r.answers).length, total = r.players.length;
-    var counts = q.opts.map(function(_,i){ return Object.keys(r.answers).filter(function(p){ return r.answers[p]===i; }).length; });
-    var h = '<div class="card"><div class="eyebrow">Round '+r.round+' &middot; '+esc(q.t)+'</div><h2>'+esc(q.q)+'</h2><div class="stack">'
-      + q.opts.map(function(o,i){ return '<button class="opt'+(r.answers[me]===i?' picked':'')+'" data-a="p-ans" data-v="'+i+'">'+esc(o)+'</button>'; }).join('')
-      + '</div><div class="small">'+done+' of '+total+' answered</div></div>';
-    if((r.revealed || done===total) && done>0) h += '<div class="card">'+bars(q.opts,counts)+'</div>';
-    h += '<div class="row">'+(r.revealed?'':'<button class="ghost" data-a="p-reveal">Reveal now</button>')+'<button data-a="p-next">Next question</button></div>';
+    var host = r.host || r.players[0], isHost = (me === host);
+    var open = r.revealed || done === total;
+
+    var h = '<div class="card"><div class="eyebrow">Round '+r.round+' \u00b7 '+esc(q.t)
+          + (isHost ? ' <span class="hostpill">you run this room</span>' : '') + '</div>'
+          + '<h2>'+esc(q.q)+'</h2><div class="stack">'
+          + q.opts.map(function(o,i){
+              return '<button class="opt'+(r.answers[me]===i?' picked':'')+'" data-a="p-ans" data-v="'+i+'">'+esc(o)+'</button>';
+            }).join('')
+          + '</div><div class="small">'+done+' of '+total+' answered</div></div>';
+
+    if(open && done > 0){
+      h += '<div class="card"><div class="eyebrow">The room</div>'
+         + dotPlot(q, r.answers, r.players) + '</div>';
+    }
+
+    if(isHost){
+      h += '<div class="row">'
+         + (r.revealed ? '' : '<button class="ghost" data-a="p-reveal">Reveal now</button>')
+         + '<button data-a="p-next">Next question</button></div>';
+    } else {
+      h += '<div class="card"><div class="waiting">'
+         + (open ? esc(host)+' moves the room on when everyone has looked.'
+                 : 'Waiting on '+esc(host)+' to reveal.')
+         + '</div></div>';
+    }
+
+    h += roomMap(r);
     return h;
   }
 
@@ -337,7 +506,12 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   function vTrivia(r, me){
     if(r.phase==='collect'){
       return '<div class="card"><h2>Write a question about you, or about the team.</h2>'
-        + inp('q','question') + inp('qc','the true answer') + inp('q1','a wrong answer') + inp('q2','another wrong answer (optional)')
+        + field('q','Your question','e.g. which city did I grow up in?','ask')
+        + '<div class="fieldset"><div class="eyebrow">The answers &middot; shown in a random order</div>'
+        + field('qc','The true answer','the real one','right')
+        + field('q1','A wrong answer','something believable')
+        + field('q2','Another wrong answer (optional)','leave blank to skip')
+        + '</div>'
         + '<button data-a="q-add">Add to the pile</button>'
         + '<div class="small">'+r.pool.length+' question'+(r.pool.length===1?'':'s')+' in the pile</div></div>'
         + '<button data-a="q-start"'+(r.pool.length<1?' disabled':'')+'>Start the quiz</button>';
@@ -349,36 +523,6 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
       + '</div><div class="small">'+Object.keys(r.answers[r.current]||{}).length+' of '+r.players.length+' answered</div></div>';
     if(r.revealed) h += '<div class="card"><div class="eyebrow">Correct answer</div><h2>'+esc(cur.correct)+'</h2>'+board(r.scores)+'</div>';
     h += '<div class="row">'+(r.revealed?'<button data-a="q-next">Next question</button>':'<button class="ghost" data-a="q-reveal">Reveal</button>')+'</div>';
-    return h;
-  }
-
-  function vStory(r){
-    var h = '<div class="card"><h2>'+(r.phase==='done'?'The story':'The story so far')+'</h2>'
-      + (r.lines.length ? '<div class="chain">'+r.lines.map(function(l){ return '<div class="chain-line"><b>'+esc(l.author)+'</b>'+esc(l.text)+'</div>'; }).join('')+'</div>'
-                        : '<div class="small">Nothing yet. Somebody has to go first.</div>')
-      + '</div>';
-    if(r.phase==='writing'){
-      h += '<div class="card">'+inp('line','continue the story…')
-        + '<div class="row"><button data-a="s-add">Add line</button><button class="ghost" data-a="s-done">Finish story</button></div></div>';
-    }
-    return h;
-  }
-
-  function vPredict(r, me){
-    var h = '<div class="card"><h2>Post a prediction</h2><div class="small">Each bet costs 10. A correct call pays 20.</div>'
-      + inp('pq','e.g. who is late to standup tomorrow?') + inp('po1','option one') + inp('po2','option two') + inp('po3','option three (optional)')
-      + '<button data-a="m-post">Post prediction</button></div>';
-    r.questions.forEach(function(qu,qi){
-      h += '<div class="card"><h2>'+esc(qu.text)+'</h2><div class="stack">'
-        + qu.options.map(function(o){
-            return '<button class="opt'+(qu.bets[me]===o?' picked':'')+'" data-a="m-bet" data-q="'+qi+'" data-v="'+esc(o)+'"'+(qu.resolved?' disabled':'')+'>'+esc(o)+(qu.resolved&&qu.correctOption===o?' &mdash; settled':'')+'</button>';
-          }).join('')
-        + '</div>'
-        + (qu.resolved ? '<div class="small">Settled.</div>'
-            : '<div class="row">'+qu.options.map(function(o){ return '<button class="ghost" data-a="m-resolve" data-q="'+qi+'" data-v="'+esc(o)+'">settle: '+esc(o)+'</button>'; }).join('')+'</div>')
-        + '</div>';
-    });
-    h += '<div class="card"><div class="eyebrow">Balances</div>'+board(r.balances)+'</div>';
     return h;
   }
 
@@ -406,6 +550,120 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     return h;
   }
 
+  // ---------- Favorite Things ----------
+  function fmt(ms){
+    var t = Math.max(0, Math.ceil(ms/1000));
+    return Math.floor(t/60) + ':' + ('0' + (t%60)).slice(-2);
+  }
+  function msLeft(r){
+    if(r.paused || !r.endsAt) return Math.max(0, r.remaining || 0);
+    return Math.max(0, r.endsAt - now());
+  }
+
+  function vFavs(r, me){
+    var host = r.host || r.players[0], isHost = (me === host);
+
+    // ----- everyone names a favorite -----
+    if(r.phase === 'collect'){
+      var h = '<div class="card"><div class="eyebrow">Favorite Things'
+            + (isHost ? ' <span class="hostpill">you run this room</span>' : '') + '</div>';
+      if(!r.topic){
+        h += '<h2>' + (isHost ? 'Pick tonight&rsquo;s category.' : 'Waiting on ' + esc(host) + ' to pick a category.') + '</h2>';
+        if(isHost){
+          h += '<div class="chips">' + CATEGORIES.map(function(c,i){
+                 return '<button class="ghost" data-a="f-topic" data-v="'+i+'">'+esc(c.label)+'</button>'; }).join('')
+             + '</div>';
+        }
+        return h + '</div>';
+      }
+      var free = !!r.topic.free, mine = r.picks[me];
+      h += '<div class="eyebrow">' + esc(r.topic.label) + '</div><h2>' + esc(r.topic.prompt) + '</h2>';
+      if(free) h += field('fcat','Your subject','e.g. coffee shops');
+      h += field('fpick', free ? 'Your favorite' : 'Your answer', r.topic.ph || 'one line is plenty', 'ask');
+      h += '<button data-a="f-submit">' + (mine ? 'Change mine' : 'Lock it in') + '</button>';
+      var inCount = Object.keys(r.picks).length;
+      h += '<div class="small">' + inCount + ' of ' + r.players.length + ' in'
+         + (inCount ? ': ' + esc(Object.keys(r.picks).join(', ')) : '') + '</div></div>';
+
+      if(isHost){
+        h += '<div class="card"><div class="eyebrow">Time each person gets</div><div class="chips">'
+           + [60,90,120,180].map(function(sec){
+               return '<button class="' + (r.seconds===sec ? 'on' : 'ghost') + '" data-a="f-len" data-v="'+sec+'">'
+                    + (sec<120 ? sec+' sec' : (sec/60)+' min') + '</button>'; }).join('')
+           + '</div>'
+           + '<div class="row"><button class="ghost" data-a="f-retopic">Different category</button>'
+           + '<button data-a="f-start"' + (inCount<2 ? ' disabled' : '') + '>Shuffle and start</button></div></div>';
+      } else {
+        h += '<div class="card"><div class="waiting">' + esc(host) + ' starts the round once everyone is in.</div></div>';
+      }
+      return h;
+    }
+
+    // ----- everyone has shared -----
+    if(r.phase === 'done' || r.current >= r.order.length){
+      var list = r.order.map(function(p){
+        var pk = r.picks[p] || {};
+        return '<div><b>'+esc(pk.topic || r.topic.label)+'</b><span>'+esc(p)+' &mdash; '+esc(pk.text||'')+'</span></div>';
+      }).join('');
+      return '<div class="card"><div class="eyebrow">' + esc(r.topic.label) + '</div>'
+        + '<h2>That&rsquo;s everyone.</h2><div class="said">' + list + '</div></div>'
+        + (isHost ? '<button data-a="f-again">Another round</button>' : '');
+    }
+
+    // ----- someone is sharing -----
+    var speaker = r.order[r.current], pick = r.picks[speaker] || {};
+    var left = msLeft(r), total = Math.max(1, (r.seconds||90) * 1000);
+    var low = left <= 15000;
+    var out = '<div class="card"><div class="speaker">'
+      + '<div class="cat">' + esc(pick.topic || r.topic.label) + ' &middot; ' + (r.current+1) + ' of ' + r.order.length + '</div>'
+      + '<div class="who">' + esc(speaker) + '</div>'
+      + '<div class="fav">' + esc(pick.text || '') + '</div></div>'
+      + '<div class="timer">'
+      + '<div class="num' + (low?' low':'') + '" id="tmr-num">' + fmt(left) + '</div>'
+      + '<div class="track"><div class="fill' + (low?' low':'') + '" id="tmr-bar" style="width:'
+      + Math.min(100, left/total*100) + '%"></div></div></div>';
+
+    if(isHost){
+      out += '<div class="row">'
+        + '<button class="ghost" data-a="f-play">' + (r.paused ? (left>0 ? 'Start' : 'Restart') : 'Pause') + '</button>'
+        + '<button class="ghost" data-a="f-add">+30 sec</button>'
+        + '<button data-a="f-next">' + (r.current+1 >= r.order.length ? 'Finish' : 'Next person') + '</button></div>';
+    } else {
+      out += '<div class="card"><div class="waiting">'
+        + (me === speaker ? 'You&rsquo;re up. Take your time.' : esc(host) + ' moves the room on.')
+        + '</div></div>';
+    }
+    out += '</div>';
+
+    out += '<div class="card"><div class="eyebrow">Order</div><div class="queue">'
+      + r.order.map(function(p,i){
+          var cls = i < r.current ? 'q done' : (i === r.current ? 'q now' : 'q');
+          return '<span class="' + cls + '">' + esc(p) + '</span>';
+        }).join('') + '</div></div>';
+    return out;
+  }
+
+  // The countdown ticks locally between polls, so it stays smooth without
+  // asking the server for the time four times a second.
+  var ticker = null;
+  function syncTicker(){
+    if(ticker){ clearInterval(ticker); ticker = null; }
+    if(!CUR || L.game !== 'favs') return;
+    var r = CUR.state;
+    if(!r || r.phase !== 'sharing' || r.paused) return;
+    ticker = setInterval(function(){
+      var st = CUR && CUR.state;
+      if(!st || st.phase !== 'sharing'){ clearInterval(ticker); ticker = null; return; }
+      var num = document.getElementById('tmr-num'), bar = document.getElementById('tmr-bar');
+      if(!num || !bar){ clearInterval(ticker); ticker = null; return; }
+      var left = msLeft(st), total = Math.max(1, (st.seconds||90)*1000), low = left <= 15000;
+      num.textContent = fmt(left);
+      num.classList.toggle('low', low);
+      bar.classList.toggle('low', low);
+      bar.style.width = Math.min(100, left/total*100) + '%';
+    }, 250);
+  }
+
   // ---------- events ----------
   app.addEventListener('input', function(e){
     var d = e.target.getAttribute('data-d'); if(d){ drafts[d] = e.target.value; }
@@ -413,8 +671,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   app.addEventListener('keydown', function(e){
     if(e.key !== 'Enter') return;
     var d = e.target.getAttribute('data-d');
-    if(d === 'line'){ act('s-add'); }
-    else if(d === 'code' || d === 'name'){ act(CUR ? '' : 'join'); }
+    if(d === 'code' || d === 'name'){ if(!CUR) act('join'); }
   });
   app.addEventListener('click', function(e){
     var b = e.target.closest('[data-a]'); if(!b) return;
@@ -428,10 +685,10 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
 
     switch(a){
       case 'home':
-        L.game = null; L.room = null; CUR = null; drafts = {}; saveLocal();
+        L.game = null; L.room = null; CUR = null; drafts = {name: L.me}; saveLocal();
         location.hash = ''; render(); return;
       case 'game':
-        L.game = v; drafts = {}; saveLocal(); render(); return;
+        L.game = v; drafts = {name: L.me}; saveLocal(); render(); return;
       case 'copy': {
         var link = location.origin + location.pathname + '#' + L.game + '/' + L.room;
         var done = function(){ drafts.copied = true; render(); setTimeout(function(){ drafts.copied = false; render(); }, 2000); };
@@ -441,10 +698,11 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
       }
 
       case 'create': {
-        var n = (drafts.name||'').trim();
+        var n = liveVal('name').trim();
         if(!n){ drafts.err = 'Put your name in first.'; render(); return; }
         var code = ''; for(var i=0;i<4;i++) code += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)];
         var st = initRoom(L.game, [n]);
+        st.host = n;
         drafts.err = '';
         pushRoom(keyFor(L.game, code), 0, st).then(function(res){
           if(res.status !== 200){ drafts.err = 'Could not create the room. Try again.'; render(); return; }
@@ -455,7 +713,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
         return;
       }
       case 'join': {
-        var n2 = (drafts.name||'').trim(), c = (drafts.code||'').trim().toUpperCase();
+        var n2 = liveVal('name').trim(), c = liveVal('code').trim().toUpperCase();
         if(!n2){ drafts.err = 'Put your name in first.'; render(); return; }
         if(!/^[A-Z0-9]{4}$/.test(c)){ drafts.err = 'Enter the four-character room code.'; render(); return; }
         var k = keyFor(L.game, c);
@@ -468,7 +726,6 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
           apply(function(r){
             if(r.players.indexOf(n2) > -1) return false;
             r.players.push(n2);
-            if(r.balances && r.balances[n2] === undefined) r.balances[n2] = 100;
           });
         }).catch(function(){ drafts.err = 'Could not reach the server.'; render(); });
         return;
@@ -480,8 +737,12 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     apply(function(r){
       switch(a){
         case 'p-ans': r.answers[me] = Number(v); break;
-        case 'p-reveal': r.revealed = true; break;
-        case 'p-next': r.question = pick(QUESTIONS); r.answers = {}; r.round++; r.revealed = false; break;
+        case 'p-reveal': if(me !== (r.host || r.players[0])) return false; r.revealed = true; break;
+        case 'p-next': {
+          if(me !== (r.host || r.players[0])) return false;
+          if(Object.keys(r.answers).length) { r.history = (r.history||[]); r.history.push(r.answers); }
+          r.question = pick(QUESTIONS); r.answers = {}; r.round++; r.revealed = false; break;
+        }
 
         case 't-lie': drafts.lie = v; render(); return false;
         case 't-submit': {
@@ -529,36 +790,6 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
         }
         case 'q-next': r.current++; r.revealed = false; break;
 
-        case 's-add': {
-          var ln = (D.line||'').trim(); if(!ln) return false;
-          r.lines.push({author:me, text:ln}); drafts.line = ''; break;
-        }
-        case 's-done': r.phase = 'done'; break;
-
-        case 'm-post': {
-          var pt = (D.pq||'').trim();
-          var os = [(D.po1||'').trim(),(D.po2||'').trim(),(D.po3||'').trim()].filter(Boolean);
-          if(!pt || os.length < 2) return false;
-          r.questions.push({text:pt, options:os, bets:{}, resolved:false});
-          drafts.pq = drafts.po1 = drafts.po2 = drafts.po3 = '';
-          break;
-        }
-        case 'm-bet': {
-          var q1 = r.questions[qi];
-          if(!q1 || q1.resolved || q1.bets[me]) return false;
-          if((r.balances[me]||0) < 10) return false;
-          r.balances[me] = (r.balances[me]||0) - 10;
-          q1.bets[me] = v;
-          break;
-        }
-        case 'm-resolve': {
-          var q2 = r.questions[qi];
-          if(!q2 || q2.resolved) return false;
-          Object.keys(q2.bets).forEach(function(p){ if(q2.bets[p] === v) r.balances[p] = (r.balances[p]||0) + 20; });
-          q2.resolved = true; q2.correctOption = v;
-          break;
-        }
-
         case 'e-pick': { var sc = pick(SCENARIOS); r.scenario = sc.s; r.options = sc.o; r.rankings = {}; r.revealed = false; break; }
         case 'e-up': case 'e-down': {
           var pos = Number(v), dir = (a === 'e-up' ? -1 : 1);
@@ -568,6 +799,67 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
           r.rankings[me] = o; break;
         }
         case 'e-reveal': r.revealed = true; break;
+
+        // ----- Favorite Things -----
+        case 'f-topic': {
+          if(me !== (r.host || r.players[0])) return false;
+          var c = CATEGORIES[Number(v)]; if(!c) return false;
+          r.topic = {label:c.label, prompt:c.prompt, ph:c.ph, free:!!c.free};
+          break;
+        }
+        case 'f-retopic': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.topic = null; r.picks = {}; break;
+        }
+        case 'f-len': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.seconds = Number(v); r.remaining = r.seconds * 1000; break;
+        }
+        case 'f-submit': {
+          var text = (D.fpick || '').trim(); if(!text) return false;
+          var sub = (D.fcat || '').trim();
+          r.picks[me] = {text:text, topic: (r.topic && r.topic.free) ? (sub || 'Their pick') : r.topic.label};
+          break;
+        }
+        case 'f-start': {
+          if(me !== (r.host || r.players[0])) return false;
+          var named = r.players.filter(function(p){ return r.picks[p]; });
+          if(named.length < 2) return false;
+          r.order = shuffle(named);
+          r.phase = 'sharing'; r.current = 0;
+          r.paused = true; r.endsAt = null; r.remaining = (r.seconds||90) * 1000;
+          break;
+        }
+        case 'f-play': {
+          if(me !== (r.host || r.players[0])) return false;
+          if(r.paused){
+            var rem = r.remaining > 0 ? r.remaining : (r.seconds||90)*1000;
+            r.endsAt = now() + rem; r.remaining = rem; r.paused = false;
+          } else {
+            r.remaining = Math.max(0, (r.endsAt||now()) - now());
+            r.endsAt = null; r.paused = true;
+          }
+          break;
+        }
+        case 'f-add': {
+          if(me !== (r.host || r.players[0])) return false;
+          if(r.paused) r.remaining = (r.remaining||0) + 30000;
+          else r.endsAt = (r.endsAt || now()) + 30000;
+          break;
+        }
+        case 'f-next': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.current++;
+          r.paused = true; r.endsAt = null; r.remaining = (r.seconds||90) * 1000;
+          if(r.current >= r.order.length) r.phase = 'done';
+          break;
+        }
+        case 'f-again': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.phase = 'collect'; r.topic = null; r.picks = {}; r.order = []; r.current = 0;
+          r.paused = true; r.endsAt = null; r.remaining = (r.seconds||90) * 1000;
+          break;
+        }
         default: return false;
       }
     });
