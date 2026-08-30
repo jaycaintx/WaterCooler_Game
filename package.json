@@ -6,5 +6,9 @@
   "description": "Seven small games for teams that never share a room.",
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
+  },
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "dev:netlify": "netlify dev"
   }
 }
