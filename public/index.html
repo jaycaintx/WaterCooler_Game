@@ -85,6 +85,18 @@ button:disabled{opacity:.35;cursor:not-allowed;}
 .mx .h{text-align:center;color:var(--muted);padding-bottom:2px;}
 .mx .rl{text-align:right;color:var(--muted);padding-right:7px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mx .c{aspect-ratio:1/1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-weight:600;min-height:26px;}
+.writein{display:flex;gap:8px;align-items:stretch;}
+.writein input{flex:1;}
+.writein button{white-space:nowrap;}
+.addedby{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:6px;}
+.recap{display:flex;flex-direction:column;}
+.rrow{display:grid;grid-template-columns:1fr;gap:5px;padding:11px 0;border-bottom:1px solid var(--line);}
+.rrow:last-child{border-bottom:none;}
+.rq{font-family:"IBM Plex Serif",Georgia,serif;font-size:16px;font-weight:600;line-height:1.25;}
+.rbar{height:6px;background:var(--sunk);border-radius:20px;overflow:hidden;}
+.rfill{height:100%;background:var(--accent);}
+.rlead{font-size:13px;color:var(--muted);}
+.rlead span{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;}
 .waiting{font-size:13px;color:var(--muted);font-family:"IBM Plex Mono",monospace;text-align:center;padding:4px 0;}
 .hostpill{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 7px;}
 .pickcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
@@ -155,17 +167,225 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     {id:'empathy', name:'Empathy Draft',           desc:'Rank a hard scenario privately, then see the spread.'},
     {id:'favs',    name:'Favorite Things',          desc:'Everyone names a favorite, then shares it on the clock.'}
   ];
+  var PULSE_ROUNDS = 10;
   var QUESTIONS = [
-    {t:'light', q:'Pineapple on pizza?', opts:['Yes, always','No, never','Only if hungry enough']},
-    {t:'light', q:'Camera on by default?', opts:['On, always','Off unless asked','Depends who else is on']},
-    {t:'light', q:'Where does your best thinking happen?', opts:['At the desk','On a walk','In the shower','In a meeting, annoyingly']},
-    {t:'medium',q:'What is your actual productive hour?', opts:['Early morning','Late night','Right before a deadline','No such hour']},
-    {t:'medium',q:'How do you prefer to get bad news?', opts:['Immediately, unpolished','After someone has a plan','In writing so I can reread it']},
-    {t:'medium',q:'A meeting could have been an email. You:', opts:['Say so','Say nothing and multitask','Quietly send the email anyway']},
-    {t:'deep',  q:'What do you wish teammates understood about you?', opts:['I need silence to think','I care more than it looks','I am still learning too','I need time to warm up in groups']},
-    {t:'deep',  q:'What makes you feel trusted at work?', opts:['Being left alone with it','Being asked my opinion first','Getting credit out loud','Being told the real constraints']},
-    {t:'deep',  q:'What is hardest about working remotely?', opts:['Nobody sees the effort','No casual conversation','Knowing when to stop','Reading the room over video']}
+    // --- AI (35) ---
+    {t:"AI", q:"How do you actually feel about AI at work?", opts:["Excited", "Wary", "Both at once", "Too early to say"]},
+    {t:"AI", q:"What have you genuinely used AI for this month?", opts:["Writing something", "Checking my work", "Code or formulas", "Nothing yet"]},
+    {t:"AI", q:"AI gets something wrong. First instinct?", opts:["Fix it myself", "Re-prompt it", "Stop trusting it", "Assume I asked badly"]},
+    {t:"AI", q:"Should we tell clients when AI helped?", opts:["Always", "Only if they ask", "Depends what it did", "No, it's a tool like any other"]},
+    {t:"AI", q:"What would you hand to AI tomorrow if you could?", opts:["Meeting notes", "First drafts", "Data cleanup", "Nothing I'd trust it with"]},
+    {t:"AI", q:"The part of your job AI will never do:", opts:["Reading the room", "Owning the answer", "Asking the right question", "It'll get there eventually"]},
+    {t:"AI", q:"How do you learn a new AI tool?", opts:["Just start typing", "Watch someone else first", "Read the documentation", "Wait until I have to"]},
+    {t:"AI", q:"AI at work five years from now:", opts:["Everywhere, quietly", "A few specific tasks", "Oversold, mostly gone", "No idea"]},
+    {t:"AI", q:"Who should decide which AI tools we use?", opts:["Each team", "IT", "A central group", "Whoever will try things"]},
+    {t:"AI", q:"AI writes your first draft. You:", opts:["Rewrite it entirely", "Edit heavily", "Light touch", "Send it"]},
+    {t:"AI", q:"What worries you most about AI at work?", opts:["Wrong answers", "Losing skills", "Client trust", "Honestly, nothing"]},
+    {t:"AI", q:"Best AI use case you have actually seen?", opts:["Summarizing", "Research", "Code", "I have not seen a good one"]},
+    {t:"AI", q:"How much of your week could AI take over?", opts:["Almost none", "A few hours", "A day or more", "I would rather not think about it"]},
+    {t:"AI", q:"When AI is confidently wrong, that is:", opts:["Dangerous", "Funny", "Expected", "Depends on the stakes"]},
+    {t:"AI", q:"Would you let AI draft a client email?", opts:["Yes, if I review it", "Internal only", "Never", "Depends on the client"]},
+    {t:"AI", q:"Learning to prompt well is:", opts:["A real skill", "Overstated", "Temporary", "Never thought about it"]},
+    {t:"AI", q:"Should juniors use AI for work they are still learning?", opts:["Yes, it accelerates", "No, they skip the fundamentals", "With supervision", "Depends on the task"]},
+    {t:"AI", q:"AI drafts it, you sign it. Who is responsible?", opts:["Me, entirely", "Me, with a caveat", "The firm", "Genuinely unclear"]},
+    {t:"AI", q:"What would make you trust an AI answer more?", opts:["Showing its sources", "Being right repeatedly", "Someone else checking", "Nothing would"]},
+    {t:"AI", q:"AI in actuarial work specifically:", opts:["Big opportunity", "Big risk", "Both", "Not close yet"]},
+    {t:"AI", q:"Your reaction to a new AI announcement:", opts:["Try it immediately", "Wait for reviews", "Ignore it", "Fatigue"]},
+    {t:"AI", q:"Has AI changed how you write?", opts:["A lot", "A little", "Not at all", "I do not use it for writing"]},
+    {t:"AI", q:"What should the firm invest in first?", opts:["Training", "Tools", "Guardrails", "Nothing yet"]},
+    {t:"AI", q:"Do you tell colleagues when you used AI?", opts:["Always", "If it is relevant", "It never comes up", "No"]},
+    {t:"AI", q:"AI summaries of meetings you missed:", opts:["Great", "Better than nothing", "I do not trust them", "I would rather read the chat"]},
+    {t:"AI", q:"The hardest thing about using AI well:", opts:["Knowing when to check it", "Writing the prompt", "Fitting it into my work", "Remembering it exists"]},
+    {t:"AI", q:"If AI halved your workload, you would:", opts:["Take on more work", "Go deeper on the same work", "Work less", "Not believe it"]},
+    {t:"AI", q:"Should client data ever go into an AI tool?", opts:["Only approved ones", "Never", "With client permission", "Depends on the data"]},
+    {t:"AI", q:"What is overhyped right now?", opts:["Agents", "Replacing jobs", "The pace of change", "Nothing, it is underhyped"]},
+    {t:"AI", q:"Best way to get better at using AI?", opts:["Use it daily", "Learn from colleagues", "Formal training", "Read what others do"]},
+    {t:"AI", q:"When AI saves you an hour, you tell:", opts:["Nobody", "My team", "My manager", "Anyone who will listen"]},
+    {t:"AI", q:"AI reviewing your work before a human does:", opts:["Yes please", "Only for typos", "No", "Interesting, but not yet"]},
+    {t:"AI", q:"What would make you stop using an AI tool?", opts:["One bad mistake", "A pattern of mistakes", "Cost", "Nothing, I would adapt"]},
+    {t:"AI", q:"Does AI understand what it is saying?", opts:["No", "In a limited way", "Sometimes it seems to", "I try not to think about it"]},
+    {t:"AI", q:"Explaining AI to a skeptical client:", opts:["Show them", "Focus on the guardrails", "Avoid the topic", "Let someone else do it"]},
+    // --- Remote (35) ---
+    {t:"Remote", q:"Camera on by default?", opts:["On, always", "Off unless asked", "Depends who else is on"]},
+    {t:"Remote", q:"Hardest part of working remotely?", opts:["Nobody sees the effort", "No casual conversation", "Knowing when to stop", "Reading the room on video"]},
+    {t:"Remote", q:"Your desk, right now:", opts:["Spotless", "Organized chaos", "Do not look", "I am not at a desk"]},
+    {t:"Remote", q:"Best thing about working remotely?", opts:["No commute", "Focus time", "Being near family", "Working from anywhere"]},
+    {t:"Remote", q:"Someone goes quiet on a call. You assume:", opts:["They are thinking", "They are multitasking", "Bad connection", "They disagree"]},
+    {t:"Remote", q:"How do you signal the day is over?", opts:["Close the laptop", "Go for a walk", "I do not, really", "Hard stop on the calendar"]},
+    {t:"Remote", q:"Five days a week in an office again?", opts:["Never", "For the right team", "Some days, sure", "I would actually like it"]},
+    {t:"Remote", q:"Where do you work most days?", opts:["A dedicated room", "A corner of another room", "The kitchen table", "It moves around"]},
+    {t:"Remote", q:"Do you get lonely working remotely?", opts:["Often", "Sometimes", "Rarely", "Never"]},
+    {t:"Remote", q:"Best length for a remote meeting?", opts:["15 minutes", "30 minutes", "45 minutes", "However long it takes"]},
+    {t:"Remote", q:"Chat message or quick call?", opts:["Always chat", "Call after three messages", "Always call", "Depends who it is"]},
+    {t:"Remote", q:"Do you eat lunch away from your desk?", opts:["Always", "Sometimes", "Never", "What lunch"]},
+    {t:"Remote", q:"A dog barks on someone's call. You:", opts:["Love it", "Do not notice", "Slightly distracted", "Wish they would mute"]},
+    {t:"Remote", q:"Background: real or virtual?", opts:["Real, always", "Blurred", "Virtual", "Depends on the room"]},
+    {t:"Remote", q:"Best way to build trust remotely?", opts:["Do what you said", "Be responsive", "Camera on", "Meet in person sometimes"]},
+    {t:"Remote", q:"How often should a remote team meet in person?", opts:["Monthly", "Quarterly", "Once or twice a year", "Never needed"]},
+    {t:"Remote", q:"Your commute now is:", opts:["The stairs", "A walk I choose", "Nonexistent", "I miss having one"]},
+    {t:"Remote", q:"Do you work from different places in a week?", opts:["Same spot always", "Two or three", "Constantly moving", "Depends on the week"]},
+    {t:"Remote", q:"Async updates or live standups?", opts:["Async", "Live", "Both", "Neither, honestly"]},
+    {t:"Remote", q:"When are you actually offline?", opts:["Evenings", "Weekends", "Never fully", "I am strict about it"]},
+    {t:"Remote", q:"Hardest thing to do over video?", opts:["Brainstorm", "Give hard feedback", "Onboard someone", "Read the room"]},
+    {t:"Remote", q:"Do you overwork because home is the office?", opts:["Often", "Sometimes", "No", "The opposite"]},
+    {t:"Remote", q:"What would improve our remote meetings most?", opts:["Agendas", "Fewer of them", "Shorter ones", "More cameras on"]},
+    {t:"Remote", q:"Your headphones are:", opts:["On all day", "Only for calls", "Never", "I use speakers"]},
+    {t:"Remote", q:"Working from another time zone:", opts:["Done it, loved it", "Done it, hard", "Never tried", "Would love to"]},
+    {t:"Remote", q:"Do you miss the office at all?", opts:["The people", "The separation", "Nothing", "All of it"]},
+    {t:"Remote", q:"Best time for a team call?", opts:["First thing", "Mid-morning", "After lunch", "End of day"]},
+    {t:"Remote", q:"Notifications during focus time:", opts:["All off", "Only the important ones", "All on", "What focus time"]},
+    {t:"Remote", q:"A meeting invite with no agenda:", opts:["I ask for one", "I wing it", "I decline", "Depends who called it"]},
+    {t:"Remote", q:"How do you get to know a new colleague remotely?", opts:["A one-to-one call", "Work with them", "Group calls", "It takes months"]},
+    {t:"Remote", q:"The best remote perk would be:", opts:["Home office budget", "Coworking allowance", "Travel to meet the team", "More time off"]},
+    {t:"Remote", q:"Do you take real breaks?", opts:["Yes, scheduled", "When I remember", "No", "Only for coffee"]},
+    {t:"Remote", q:"Video call fatigue is:", opts:["Real and bad", "Real but manageable", "Overstated", "I do not get it"]},
+    {t:"Remote", q:"Someone messages you at 9pm. You:", opts:["Reply", "Read it, reply tomorrow", "Do not see it", "Depends who"]},
+    {t:"Remote", q:"Remote work in ten years:", opts:["The default", "Hybrid everywhere", "Back to offices", "Depends on the industry"]},
+    // --- Consulting (40) ---
+    {t:"Consulting", q:"Hardest part of a new engagement?", opts:["Learning the client world", "Scoping it honestly", "Getting the data", "Meeting everyone at once"]},
+    {t:"Consulting", q:"A client asks for something out of scope. You:", opts:["Say yes, sort it later", "Flag it immediately", "Ask what is behind the request", "Escalate it"]},
+    {t:"Consulting", q:"What makes a deliverable good?", opts:["It answers the question", "They can act on it", "It is defensible", "It is short"]},
+    {t:"Consulting", q:"How do you want feedback on a draft?", opts:["Tracked changes", "A call", "Bullet points", "Just tell me what is wrong"]},
+    {t:"Consulting", q:"Peer review: you would rather", opts:["Review someone else", "Have mine reviewed", "Both are fine", "Neither, honestly"]},
+    {t:"Consulting", q:"Best way to learn a new area of the business?", opts:["Read everything first", "Ask a lot of questions", "Get thrown in", "Shadow someone"]},
+    {t:"Consulting", q:"An estimate is genuinely uncertain. You:", opts:["Give a range", "Give a number and caveat it", "Push for more time", "Ask what decision it drives"]},
+    {t:"Consulting", q:"What actually makes a client trust you?", opts:["Being right", "Being early", "Saying what you do not know", "Being easy to reach"]},
+    {t:"Consulting", q:"Bad news to a client is best delivered:", opts:["Immediately", "Once you have a plan", "In writing", "By the engagement lead"]},
+    {t:"Consulting", q:"The data arrives messy. You:", opts:["Clean it yourself", "Push back", "Caveat heavily", "Renegotiate the timeline"]},
+    {t:"Consulting", q:"Best part of consulting?", opts:["Variety", "The people", "Solving hard problems", "The pace"]},
+    {t:"Consulting", q:"Worst part?", opts:["Utilization pressure", "Unclear scope", "Travel", "Deadlines"]},
+    {t:"Consulting", q:"A project is going badly. You:", opts:["Raise it early", "Try to fix it quietly", "Ask for help", "Work more hours"]},
+    {t:"Consulting", q:"How do you prepare for a client meeting?", opts:["Detailed notes", "A few bullets", "Read everything", "Wing it"]},
+    {t:"Consulting", q:"A senior disagrees with your analysis:", opts:["Defend it with data", "Ask what they see", "Assume they are right", "Take it away and rework"]},
+    {t:"Consulting", q:"Explaining technical work to a non-technical client:", opts:["Analogies", "Simplify the numbers", "Show a chart", "Give them the detail anyway"]},
+    {t:"Consulting", q:"Documentation is:", opts:["Essential", "A necessary evil", "Overdone here", "Underdone here"]},
+    {t:"Consulting", q:"Utilization, honestly:", opts:["I track it closely", "I check it monthly", "I forget it exists", "It stresses me out"]},
+    {t:"Consulting", q:"What makes a good project lead?", opts:["Clear priorities", "Shields the team", "Technical depth", "Actually available"]},
+    {t:"Consulting", q:"Scope creep is:", opts:["Inevitable", "A process failure", "Sometimes a good sign", "The client's doing"]},
+    {t:"Consulting", q:"You do not know an answer in front of a client. You:", opts:["Say so", "Say you will follow up", "Reason it out loud", "Pass to a colleague"]},
+    {t:"Consulting", q:"Best format for a recommendation?", opts:["One page", "Slides", "A memo", "A conversation"]},
+    {t:"Consulting", q:"How much should a deliverable explain the method?", opts:["All of it", "Enough to defend it", "Put it in an appendix", "As little as possible"]},
+    {t:"Consulting", q:"You spot an error in a colleague's model:", opts:["Tell them directly", "Fix it and mention it", "Ask a question about it", "Tell the lead"]},
+    {t:"Consulting", q:"The timeline slips by a week:", opts:["Tell the client now", "Try to make it up", "Rescope", "Depends on the reason"]},
+    {t:"Consulting", q:"What is most underrated in this job?", opts:["Listening", "Writing clearly", "Project management", "Saying no"]},
+    {t:"Consulting", q:"Working on something you disagree with:", opts:["Say so and do it", "Say so and push", "Just do it", "Ask to be moved"]},
+    {t:"Consulting", q:"Do you enjoy client presentations?", opts:["Love them", "Fine once I start", "Dread them", "Depends on the audience"]},
+    {t:"Consulting", q:"Your best work happens when:", opts:["The problem is clear", "The deadline is close", "I have autonomy", "I am with good people"]},
+    {t:"Consulting", q:"First thing you do on a new project?", opts:["Read the background", "Talk to people", "Look at the data", "Find out the deadline"]},
+    {t:"Consulting", q:"A recurring client meeting with nothing new:", opts:["Cancel it", "Shorten it", "Keep it for the relationship", "Send a note instead"]},
+    {t:"Consulting", q:"How do you decide what to prioritize?", opts:["Deadlines", "Client impact", "What is blocking others", "Whatever is loudest"]},
+    {t:"Consulting", q:"Being staffed outside your expertise is:", opts:["Exciting", "Nerve-wracking", "Fine with support", "Something I would flag"]},
+    {t:"Consulting", q:"What should we do more of as a firm?", opts:["Knowledge sharing", "Training", "Saying no to bad work", "Celebrating wins"]},
+    {t:"Consulting", q:"A client changes their mind late:", opts:["Frustrating but normal", "A scoping failure", "Fine, it is their call", "Depends how late"]},
+    {t:"Consulting", q:"Perfect or on time?", opts:["On time, always", "Perfect, it is our name", "Depends on the deliverable", "Negotiate the date"]},
+    {t:"Consulting", q:"How do you keep track of your work?", opts:["A written list", "My calendar", "My inbox", "In my head"]},
+    {t:"Consulting", q:"Best career advice you have been given?", opts:["Ask more questions", "Do the boring work well", "Find good people", "Say yes early on"]},
+    {t:"Consulting", q:"Deep on one client, or across many?", opts:["One, deeply", "Many", "A mix", "Depends on the client"]},
+    {t:"Consulting", q:"What makes you want to stay somewhere?", opts:["The people", "The work", "Growth", "Flexibility"]},
+    // --- Exams (30) ---
+    {t:"Exams", q:"Where are you with exams?", opts:["Deep in it", "One or two left", "Done, thankfully", "Not on that track"]},
+    {t:"Exams", q:"Best place to study?", opts:["Early morning at home", "A library or coffee shop", "Late at night", "Wherever I can"]},
+    {t:"Exams", q:"The night before an exam:", opts:["Review everything", "Review nothing", "Sleep is the strategy", "I do not sleep"]},
+    {t:"Exams", q:"What made the material finally click?", opts:["Practice problems", "Study manuals", "A study group", "Explaining it to someone"]},
+    {t:"Exams", q:"How should the firm support exam takers?", opts:["More study time", "Better materials", "Mentors who have done it", "Fewer deadlines that week"]},
+    {t:"Exams", q:"Not passing an exam is:", opts:["Just part of it", "Still stings", "A signal to change approach", "Not talked about enough"]},
+    {t:"Exams", q:"Advice for someone starting out?", opts:["Start earlier than you think", "Pace yourself", "Find a study partner", "Do not compare timelines"]},
+    {t:"Exams", q:"Study hours a week that actually work?", opts:["Under 10", "10 to 20", "20 to 30", "More than 30"]},
+    {t:"Exams", q:"Study alone or with others?", opts:["Alone", "A small group", "One partner", "Depends on the exam"]},
+    {t:"Exams", q:"Best study material format?", opts:["A written manual", "Video", "A practice bank", "Flashcards"]},
+    {t:"Exams", q:"When do you study best?", opts:["Before work", "At lunch", "After work", "Weekends only"]},
+    {t:"Exams", q:"Do you tell people you are sitting an exam?", opts:["Everyone", "My team", "Close colleagues", "Nobody"]},
+    {t:"Exams", q:"The hardest exam was hard because of:", opts:["The volume", "The concepts", "Time pressure", "Life outside it"]},
+    {t:"Exams", q:"Studying during a busy project is:", opts:["Impossible", "Doable with planning", "Depends on the project", "A reason to be moved"]},
+    {t:"Exams", q:"How far ahead do you plan a study schedule?", opts:["Months", "Weeks", "Days", "I do not"]},
+    {t:"Exams", q:"Do you use the full study time the firm gives?", opts:["All of it", "Most of it", "Some", "I forget to book it"]},
+    {t:"Exams", q:"What would you change about the exam system?", opts:["Less volume", "More practical content", "More sittings", "Nothing"]},
+    {t:"Exams", q:"After passing, you:", opts:["Celebrate properly", "Feel quiet relief", "Go straight to the next one", "Take a real break"]},
+    {t:"Exams", q:"Best thing about being done with exams?", opts:["Evenings back", "Less stress", "The credential", "Not comparing myself"]},
+    {t:"Exams", q:"Would you mentor someone through exams?", opts:["Yes, I already do", "Yes, if asked", "I am not qualified", "Rather not"]},
+    {t:"Exams", q:"Study snacks?", opts:["Constant snacks", "Coffee only", "Nothing", "Whatever is there"]},
+    {t:"Exams", q:"Do practice exams help or scare you?", opts:["Help", "Scare", "Both", "I avoid them"]},
+    {t:"Exams", q:"When motivation dips, you:", opts:["Push through", "Take a day off", "Change the material", "Talk to someone"]},
+    {t:"Exams", q:"How much does exam progress shape how you see your career?", opts:["A lot", "Some", "Not much", "I try not to let it"]},
+    {t:"Exams", q:"Is exam success a good predictor of good work?", opts:["Somewhat", "Not really", "No", "Different skills entirely"]},
+    {t:"Exams", q:"Most useful thing exams taught you:", opts:["The technical content", "How to study", "Persistence", "Time management"]},
+    {t:"Exams", q:"Sitting remotely or at a centre?", opts:["Remote", "A centre", "No preference", "Have not done both"]},
+    {t:"Exams", q:"Do you review a failed exam?", opts:["In detail", "Briefly", "Not at all", "Too painful"]},
+    {t:"Exams", q:"If you could restart exams knowing what you know:", opts:["Start sooner", "Take fewer at once", "Same approach", "Different order"]},
+    {t:"Exams", q:"Would you tell a new graduate to go the exam route?", opts:["Absolutely", "Yes, with caveats", "Only if they are sure", "Depends on their goals"]},
+    // --- Light (30) ---
+    {t:"Light", q:"Pineapple on pizza?", opts:["Yes, always", "No, never", "Only if hungry enough"]},
+    {t:"Light", q:"What is your actual productive hour?", opts:["Early morning", "Late night", "Right before a deadline", "No such hour"]},
+    {t:"Light", q:"Where does your best thinking happen?", opts:["At the desk", "On a walk", "In the shower", "In a meeting, annoyingly"]},
+    {t:"Light", q:"That meeting could have been an email. You:", opts:["Say so", "Say nothing and multitask", "Send the email anyway"]},
+    {t:"Light", q:"Coffee, tea, or neither?", opts:["Coffee, plenty", "Tea", "Neither", "Whatever is nearest"]},
+    {t:"Light", q:"Cereal is:", opts:["Breakfast", "Anytime food", "Soup", "Not really food"]},
+    {t:"Light", q:"Ideal weather?", opts:["Cold and clear", "Warm and dry", "Rain", "Snow"]},
+    {t:"Light", q:"How do you take notes?", opts:["Pen and paper", "Laptop", "Phone", "I do not"]},
+    {t:"Light", q:"Your inbox:", opts:["Zero", "Under 50", "Hundreds", "Thousands"]},
+    {t:"Light", q:"Your phone right now is:", opts:["Face up", "Face down", "In a drawer", "In my hand"]},
+    {t:"Light", q:"Best meal of the day?", opts:["Breakfast", "Lunch", "Dinner", "Snacks"]},
+    {t:"Light", q:"Music while working?", opts:["Always", "Only for certain tasks", "Never", "Podcasts instead"]},
+    {t:"Light", q:"Morning person or night owl?", opts:["Morning", "Night", "Neither", "Both, badly"]},
+    {t:"Light", q:"How many browser tabs right now?", opts:["Under five", "Five to fifteen", "Fifteen to forty", "I do not want to look"]},
+    {t:"Light", q:"Dark mode?", opts:["Everywhere", "Sometimes", "Never", "What is dark mode"]},
+    {t:"Light", q:"Ideal length for a holiday?", opts:["A long weekend", "A week", "Two weeks", "A month"]},
+    {t:"Light", q:"Sweet or savoury?", opts:["Sweet", "Savoury", "Both", "Depends on the hour"]},
+    {t:"Light", q:"Do you make your bed?", opts:["Every day", "Sometimes", "No", "What for"]},
+    {t:"Light", q:"Books:", opts:["Paper", "E-reader", "Audio", "I do not read much"]},
+    {t:"Light", q:"How do you feel about spreadsheets?", opts:["Love them", "Tolerate them", "They are the job", "Genuinely enjoy them"]},
+    {t:"Light", q:"Your handwriting is:", opts:["Neat", "Legible", "Terrible", "I have forgotten how"]},
+    {t:"Light", q:"A free evening is best spent:", opts:["Out with people", "Home alone", "Doing something active", "With nothing planned"]},
+    {t:"Light", q:"Do you watch things sped up?", opts:["Always", "Sometimes", "Never", "Only some things"]},
+    {t:"Light", q:"Emoji in work messages:", opts:["Yes, freely", "Sparingly", "Never", "Only as reactions"]},
+    {t:"Light", q:"Best kind of weekend?", opts:["Busy", "Empty", "One good plan", "Away somewhere"]},
+    {t:"Light", q:"Too hot or too cold?", opts:["Too hot", "Too cold", "Neither", "I adapt"]},
+    {t:"Light", q:"Do you name your files well?", opts:["Meticulously", "Reasonably", "No", "final_v3_FINAL"]},
+    {t:"Light", q:"Ideal number of meetings a day?", opts:["Zero", "One or two", "Three or four", "Keep me busy"]},
+    {t:"Light", q:"Comfort watching?", opts:["Reality TV", "Old favourites", "Sport", "I do not watch much"]},
+    {t:"Light", q:"Planner or improviser?", opts:["Planner", "Improviser", "A planner who improvises", "Depends entirely"]},
+    // --- Deeper (30) ---
+    {t:"Deeper", q:"How do you prefer to get bad news?", opts:["Immediately, unpolished", "After someone has a plan", "In writing so I can reread it"]},
+    {t:"Deeper", q:"What makes you feel trusted at work?", opts:["Left alone with it", "Asked my opinion first", "Credit out loud", "Told the real constraints"]},
+    {t:"Deeper", q:"What do you wish teammates understood about you?", opts:["I need silence to think", "I care more than it looks", "I am still learning too", "I need time to warm up in groups"]},
+    {t:"Deeper", q:"What kind of feedback actually lands?", opts:["Direct and specific", "With context first", "Written, so I can sit with it", "Ask me questions instead"]},
+    {t:"Deeper", q:"When you are stuck, you:", opts:["Push through alone", "Ask early", "Switch to something else", "Sleep on it"]},
+    {t:"Deeper", q:"What would make next quarter better?", opts:["Fewer priorities", "Clearer decisions", "More time to think", "Better handoffs"]},
+    {t:"Deeper", q:"What do you want to be known for?", opts:["Reliability", "Ideas", "Kindness", "Depth"]},
+    {t:"Deeper", q:"What drains you most at work?", opts:["Ambiguity", "Conflict", "Repetition", "Too many people"]},
+    {t:"Deeper", q:"When did you last feel proud of your work?", opts:["This week", "This month", "A while ago", "Hard to say"]},
+    {t:"Deeper", q:"Is it easy for you to ask for help?", opts:["Yes", "Getting better", "No", "Depends who"]},
+    {t:"Deeper", q:"What would you do with an extra hour a day?", opts:["Sleep", "Family", "Something creative", "More work"]},
+    {t:"Deeper", q:"How do you want to be managed?", opts:["Give me the goal", "Check in regularly", "Leave me alone", "Push me"]},
+    {t:"Deeper", q:"Your relationship with deadlines:", opts:["Motivating", "Stressful", "Necessary", "I set my own"]},
+    {t:"Deeper", q:"What has changed most about you in five years?", opts:["Confidence", "Priorities", "Patience", "Not much"]},
+    {t:"Deeper", q:"Do you separate work and identity?", opts:["Cleanly", "Mostly", "Not really", "Working on it"]},
+    {t:"Deeper", q:"You disagree with a decision that is final:", opts:["Commit fully", "Commit with reservations", "Quietly resist", "Say so again"]},
+    {t:"Deeper", q:"What makes you feel part of a team?", opts:["Being asked", "Shared struggle", "Small talk", "Clear roles"]},
+    {t:"Deeper", q:"A risk you are glad you took?", opts:["A job change", "Speaking up", "A move", "I do not take many"]},
+    {t:"Deeper", q:"How do you handle a mistake at work?", opts:["Own it immediately", "Fix it first", "Tell one person", "It eats at me"]},
+    {t:"Deeper", q:"What do you need more of right now?", opts:["Time", "Clarity", "Challenge", "Rest"]},
+    {t:"Deeper", q:"Who has taught you the most here?", opts:["A manager", "A peer", "Someone junior", "Nobody yet"]},
+    {t:"Deeper", q:"What do you avoid at work?", opts:["Conflict", "Presenting", "Detail work", "Asking for things"]},
+    {t:"Deeper", q:"Does your work feel like it matters?", opts:["Yes, clearly", "Sometimes", "Rarely", "I do not need it to"]},
+    {t:"Deeper", q:"What would you tell yourself on your first day here?", opts:["Ask more", "Relax", "Speak up", "You will be fine"]},
+    {t:"Deeper", q:"How do you know you are doing well?", opts:["Feedback", "Results", "My own sense", "I genuinely do not"]},
+    {t:"Deeper", q:"Harder: starting or finishing?", opts:["Starting", "Finishing", "The middle", "Neither"]},
+    {t:"Deeper", q:"What kind of problem do you enjoy most?", opts:["Technical puzzles", "People problems", "Messy ambiguous ones", "Ones with clear answers"]},
+    {t:"Deeper", q:"Do you talk about work outside work?", opts:["Constantly", "Sometimes", "Rarely", "Never"]},
+    {t:"Deeper", q:"One thing you would change about how we work?", opts:["Fewer meetings", "Clearer priorities", "More trust", "Better tools"]},
+    {t:"Deeper", q:"What is worth being unreasonable about?", opts:["Quality", "Deadlines", "How people are treated", "Nothing"]}
   ];
+
+  // Never ask the same question twice in one room.
+  function nextQuestion(r){
+    var asked = r.asked || [];
+    var left = QUESTIONS.filter(function(q){ return asked.indexOf(q.q) < 0; });
+    if(!left.length){ r.asked = []; left = QUESTIONS.slice(); }
+    var q = pick(left);
+    r.asked = (r.asked || []).concat([q.q]);
+    return q;
+  }
   var TOPICS = ['Tabs vs spaces','Cereal is soup','Pineapple belongs on pizza','Remote work beats office work','Email should die','Meetings should default to 15 minutes','Reply-all should require a permit','A hot dog is a sandwich','Cameras should always be off','The best snack is a boring snack'];
   var TOPICS_DECK = [
     {tone:'work',     label:'A change that stuck',   prompt:'What is one change to how we work that actually made things better?'},
@@ -225,7 +445,11 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
 
   function initRoom(gameId, players){
     switch(gameId){
-      case 'pulse':   return {players:players, host:players[0], question:pick(QUESTIONS), answers:{}, round:1, revealed:false, history:[]};
+      case 'pulse':   {
+        var q0 = pick(QUESTIONS);
+        return {players:players, host:players[0], phase:'playing', question:q0, asked:[q0.q],
+                answers:{}, round:1, revealed:false, history:[], setStart:0};
+      }
       case 'truths':  return {players:players, facts:{}, order:[], current:0, guesses:{}, scores:{}, phase:'submit', revealed:false};
       case 'debate':  return {players:players, topic:null, a:'', b:'', votes:{}};
       case 'trivia':  return {players:players, pool:[], current:0, phase:'collect', answers:{}, scores:{}, revealed:false};
@@ -440,7 +664,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   function initials(n){ return n.slice(0,2); }
 
   function dotPlot(q, answers, players){
-    var cols = q.opts.length, W = 720, colW = W/cols, R = 16, gap = 7;
+    var cols = q.opts.length, W = Math.max(720, cols * 150), colW = W/cols, R = 16, gap = 7;
     var byCol = q.opts.map(function(_,i){
       return players.filter(function(p){ return answers[p] === i; });
     });
@@ -466,7 +690,8 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
   }
 
   function roomMap(r){
-    var hist = r.history || [], players = r.players, n = players.length;
+    var hist = (r.history || []).map(function(h){ return h && h.answers ? h.answers : h; });
+    var players = r.players, n = players.length;
     if(hist.length < 3 || n < 3) return '';
     var steps = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)'];
     function shade(f){ return steps[ f>=.85?5 : f>=.7?4 : f>=.5?3 : f>=.3?2 : f>=.15?1 : 0 ]; }
@@ -490,18 +715,72 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     return h;
   }
 
+  function tally(entry){
+    var q = entry.q, ans = entry.answers || {};
+    var counts = q.opts.map(function(_,i){
+      return Object.keys(ans).filter(function(p){ return ans[p] === i; }).length; });
+    var total = Object.keys(ans).length;
+    var top = 0;
+    counts.forEach(function(c,i){ if(c > counts[top]) top = i; });
+    return {q:q, counts:counts, total:total, top:top, share: total ? counts[top]/total : 0};
+  }
+
+  function pulseSummary(r, isHost){
+    var set = (r.history || []).slice(r.setStart || 0);
+    if(!set.length) return '<div class="card"><h2>Nothing to summarise yet.</h2></div>';
+    var rows = set.map(tally).filter(function(t){ return t.total > 0; });
+
+    var split = null, agreed = null;
+    rows.forEach(function(t){
+      if(!split || t.share < split.share) split = t;
+      if(!agreed || t.share > agreed.share) agreed = t;
+    });
+
+    var h = '<div class="card"><div class="eyebrow">Pulse Check &middot; ' + rows.length + ' questions</div>'
+          + '<h2>That is the set.</h2><div class="recap">'
+          + rows.map(function(t){
+              return '<div class="rrow">'
+                + '<div class="rq">' + esc(t.q.q) + '</div>'
+                + '<div class="rbar"><div class="rfill" style="width:' + (t.share*100) + '%"></div></div>'
+                + '<div class="rlead">' + esc(t.q.opts[t.top]) + ' <span>' + t.counts[t.top] + '/' + t.total + '</span></div>'
+                + '</div>'; }).join('')
+          + '</div></div>';
+
+    if(agreed && split && rows.length > 1){
+      h += '<div class="card"><div class="eyebrow">Where you agreed most</div>'
+         + '<h2>' + esc(agreed.q.q) + '</h2>'
+         + '<div class="small">' + esc(agreed.q.opts[agreed.top]) + ' &mdash; ' + agreed.counts[agreed.top] + ' of ' + agreed.total + '</div>'
+         + '</div>'
+         + '<div class="card"><div class="eyebrow">Where the room split</div>'
+         + '<h2>' + esc(split.q.q) + '</h2>'
+         + '<div class="small">Top answer only got ' + split.counts[split.top] + ' of ' + split.total + '. Worth going back to.</div>'
+         + '</div>';
+    }
+
+    h += roomMap(r);
+    if(isHost) h += '<button data-a="p-again">Start another set</button>';
+    return h;
+  }
+
   function vPulse(r, me){
-    var q = r.question, done = Object.keys(r.answers).length, total = r.players.length;
     var host = r.host || r.players[0], isHost = (me === host);
+    if(r.phase === 'done') return pulseSummary(r, isHost);
+
+    var q = r.question, done = Object.keys(r.answers).length, total = r.players.length;
     var open = r.revealed || done === total;
 
-    var h = '<div class="card"><div class="eyebrow">Round '+r.round+' \u00b7 '+esc(q.t)
+    var h = '<div class="card"><div class="eyebrow">Question '+r.round+' of '+PULSE_ROUNDS+' \u00b7 '+esc(q.t)
           + (isHost ? ' <span class="hostpill">you run this room</span>' : '') + '</div>'
           + '<h2>'+esc(q.q)+'</h2><div class="stack">'
           + q.opts.map(function(o,i){
-              return '<button class="opt'+(r.answers[me]===i?' picked':'')+'" data-a="p-ans" data-v="'+i+'">'+esc(o)+'</button>';
+              var who = (q.custom || {})[i];
+              return '<button class="opt'+(r.answers[me]===i?' picked':'')+'" data-a="p-ans" data-v="'+i+'">'+esc(o)
+                + (who ? ' <span class="addedby">added by '+esc(who)+'</span>' : '') + '</button>';
             }).join('')
-          + '</div><div class="small">'+done+' of '+total+' answered</div></div>';
+          + '</div><div class="small">'+done+' of '+total+' answered</div>'
+          + '<div class="writein">'
+          + '<input type="text" data-d="pnew" placeholder="none of these? write your own" value="'+esc(drafts.pnew||'')+'">'
+          + '<button class="ghost" data-a="p-add">Add</button></div></div>';
 
     if(open && done > 0){
       h += '<div class="card"><div class="eyebrow">The room</div>'
@@ -511,7 +790,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     if(isHost){
       h += '<div class="row">'
          + (r.revealed ? '' : '<button class="ghost" data-a="p-reveal">Reveal now</button>')
-         + '<button data-a="p-next">Next question</button></div>';
+         + '<button data-a="p-next">' + (r.round >= PULSE_ROUNDS ? 'See the summary' : 'Next question') + '</button></div>';
     } else {
       h += '<div class="card"><div class="waiting">'
          + (open ? esc(host)+' moves the room on when everyone has looked.'
@@ -798,6 +1077,7 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     if(e.key !== 'Enter') return;
     var d = e.target.getAttribute('data-d');
     if(d === 'code' || d === 'name'){ if(!CUR) act('join'); }
+    else if(d === 'pnew'){ act('p-add'); }
   });
   app.addEventListener('click', function(e){
     var b = e.target.closest('[data-a]'); if(!b) return;
@@ -863,11 +1143,38 @@ footer{color:var(--muted);font-size:12px;font-family:"IBM Plex Mono",monospace;p
     apply(function(r){
       switch(a){
         case 'p-ans': r.answers[me] = Number(v); break;
+        case 'p-add': {
+          var txt = (D.pnew || '').trim();
+          if(!txt) return false;
+          var q = r.question;
+          var hit = -1;
+          q.opts.forEach(function(o,i){ if(o.toLowerCase() === txt.toLowerCase()) hit = i; });
+          if(hit < 0){
+            if(q.opts.length >= 8) return false;          // keep the board readable
+            if(txt.length > 40) txt = txt.slice(0,40);
+            q.opts = q.opts.concat([txt]);
+            q.custom = q.custom || {};
+            q.custom[q.opts.length - 1] = me;
+            hit = q.opts.length - 1;
+          }
+          r.answers[me] = hit;
+          drafts.pnew = '';
+          break;
+        }
         case 'p-reveal': if(me !== (r.host || r.players[0])) return false; r.revealed = true; break;
         case 'p-next': {
           if(me !== (r.host || r.players[0])) return false;
-          if(Object.keys(r.answers).length) { r.history = (r.history||[]); r.history.push(r.answers); }
-          r.question = pick(QUESTIONS); r.answers = {}; r.round++; r.revealed = false; break;
+          r.history = r.history || [];
+          if(Object.keys(r.answers).length) r.history.push({q:r.question, answers:r.answers});
+          if(r.round >= PULSE_ROUNDS){ r.phase = 'done'; break; }
+          r.question = nextQuestion(r); r.answers = {}; r.round++; r.revealed = false; break;
+        }
+        case 'p-again': {
+          if(me !== (r.host || r.players[0])) return false;
+          r.setStart = (r.history || []).length;
+          r.phase = 'playing'; r.round = 1; r.revealed = false; r.answers = {};
+          r.question = nextQuestion(r);
+          break;
         }
 
         case 't-lie': drafts.lie = v; render(); return false;
